@@ -10,6 +10,7 @@
 ## 功能说明
 
 - [热点聚合](AGGREGATION_HOTSPOT.md)：移动热点下的多网卡聚合行为与限制。
+- [物理分流](PHYSICAL_SPLIT.md)：有线网 + 手机热点的按进程物理分流组件 `hypomux-split`，含网卡绑定出口、断网保护与面板操作。
 - [MTU 检测](MTU_DETECTION.md)：MTU 探测流程与恢复动作。
 - [支持与诊断工具](../tools/support/README.md)：安装诊断、网络诊断与升级修复脚本的用法。
 
