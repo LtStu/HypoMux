@@ -666,3 +666,164 @@ export type NATServerSnapshot = {
   selected_id: string;
   servers: NATServer[];
 };
+
+// Dual-NIC physical split (物理分流). Mirrors desktop/internal/split JSON.
+export type SplitUpstreamMode = "none" | "socks5" | "http";
+export interface SplitUpstream {
+  mode: SplitUpstreamMode;
+  address?: string;
+  username?: string;
+  password?: string;
+}
+export interface SplitDNSSettings {
+  mode: "adapter" | "static";
+  servers?: string[];
+}
+export interface SplitPrioritySettings {
+  enabled: boolean;
+  campus_metric: number;
+  hotspot_metric: number;
+  disable_minimize_connections: boolean;
+}
+export type SplitAppKind = "chromium" | "electron" | "env" | "custom";
+export interface SplitAppRule {
+  id: string;
+  name: string;
+  path: string;
+  kind: SplitAppKind;
+  args?: string[];
+  env?: Record<string, string>;
+  isolate_profile?: boolean;
+  bypass?: string[];
+  working_dir?: string;
+}
+export interface SplitConfig {
+  version: number;
+  hotspot_adapter: string;
+  campus_adapter: string;
+  listen_host: string;
+  socks_port: number;
+  http_port: number;
+  upstream: SplitUpstream;
+  dns: SplitDNSSettings;
+  priority: SplitPrioritySettings;
+  apps: SplitAppRule[];
+  paused: boolean;
+}
+export interface SplitAdapter {
+  id: string;
+  name: string;
+  description?: string;
+  if_index: number;
+  ipv6_if_index?: number;
+  type: "ethernet" | "wifi" | "other" | string;
+  up: boolean;
+  ipv4?: string;
+  prefix?: number;
+  ipv6?: string;
+  gateways?: string[];
+  dns?: string[];
+  metric: number;
+  auto_metric: boolean;
+  speed_mbps?: number;
+  hardware?: string;
+  virtual?: boolean;
+}
+export interface SplitRoleAdapter {
+  role: "hotspot" | "campus" | string;
+  adapter_id: string;
+  found: boolean;
+  adapter?: SplitAdapter;
+  problem?: string;
+}
+export interface SplitMetricChange {
+  adapter_id: string;
+  adapter_name: string;
+  if_index: number;
+  from: number;
+  from_auto: boolean;
+  to: number;
+}
+export interface SplitPriorityPlan {
+  changes: SplitMetricChange[];
+  disable_minimize_connections: boolean;
+  warnings?: string[];
+}
+export interface SplitPriorityBackup {
+  metrics: { adapter_id: string; adapter_name: string; if_index: number; metric: number; auto: boolean }[];
+  policy?: { value: number; exists: boolean };
+  applied_at: string;
+}
+export interface SplitNICStat {
+  id: string;
+  name: string;
+  role: "hotspot" | "campus" | string;
+  online: boolean;
+  rx_bytes: number;
+  tx_bytes: number;
+  rx_rate: number;
+  tx_rate: number;
+  available: boolean;
+}
+export interface SplitLogEntry {
+  time: string;
+  proto: string;
+  target: string;
+  mode: string;
+  adapter?: string;
+  resolved_ip?: string;
+  upstream?: string;
+  duration_ms: number;
+  bytes_up: number;
+  bytes_down: number;
+  error?: string;
+}
+export interface SplitProxyStats {
+  active: number;
+  total: number;
+  failed: number;
+  bytes_up: number;
+  bytes_down: number;
+}
+export interface SplitEndpoints {
+  socks?: string;
+  http?: string;
+}
+export interface SplitStatus {
+  version: string;
+  generated_at: string;
+  config: SplitConfig;
+  config_path: string;
+  running: boolean;
+  endpoints: SplitEndpoints;
+  stats: SplitProxyStats;
+  adapters: SplitAdapter[];
+  hotspot: SplitRoleAdapter;
+  campus: SplitRoleAdapter;
+  hotspot_ready: boolean;
+  paused: boolean;
+  upstream_summary: string;
+  elevated: boolean;
+  priority_plan: SplitPriorityPlan;
+  priority_plan_error?: string;
+  backup?: SplitPriorityBackup;
+  nic_stats: SplitNICStat[];
+  logs: SplitLogEntry[];
+  warnings?: string[];
+}
+export interface SplitLaunchSpec {
+  app_id: string;
+  name: string;
+  path: string;
+  args: string[];
+  env?: Record<string, string>;
+  working_dir?: string;
+  kind: SplitAppKind;
+  proxy_url: string;
+  summary: string;
+}
+export interface SplitReply {
+  status?: SplitStatus;
+  launch?: SplitLaunchSpec;
+  error?: string;
+}

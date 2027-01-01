@@ -12,7 +12,6 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Hypostasis-Cat/HypoMux/engine/internal/netbind"
 	"golang.org/x/sys/windows"
 )
 
@@ -214,7 +213,7 @@ func (p Pinner) pinnedDialer(timeout time.Duration, ipv6 bool, udp bool) (*net.D
 		if p.IPv6 == nil || p.IPv6IfIndex <= 0 {
 			return nil, errors.New("热点网卡没有可用的 IPv6 地址")
 		}
-		dialer := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second, Control: netbind.Interface(p.IPv6IfIndex, true)}
+		dialer := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second, Control: bindInterface(p.IPv6IfIndex, true)}
 		if udp {
 			dialer.LocalAddr = &net.UDPAddr{IP: p.IPv6}
 		} else {
@@ -225,7 +224,7 @@ func (p Pinner) pinnedDialer(timeout time.Duration, ipv6 bool, udp bool) (*net.D
 	if !p.Ready() {
 		return nil, ErrHotspotUnavailable
 	}
-	dialer := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second, Control: netbind.Interface(p.IfIndex, false)}
+	dialer := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second, Control: bindInterface(p.IfIndex, false)}
 	if udp {
 		dialer.LocalAddr = &net.UDPAddr{IP: p.IPv4}
 	} else {

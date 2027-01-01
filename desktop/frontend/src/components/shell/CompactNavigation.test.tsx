@@ -16,7 +16,7 @@ it("exposes the network workspaces and marks the current destination", () => {
   const nav = vi.fn();
   render(<CompactNavigation page="blocked-domains" onPageChange={nav} />);
   for (const [group, labels] of [
-    ["Network", ["Aggregate", "Cloud Gateway", "Connections"]], ["Traffic control", ["Policies", "Routing"]],
+    ["Network", ["Aggregate", "Cloud Gateway", "Connections"]], ["Traffic control", ["Policies", "Routing", "Physical Split"]],
     ["Utilities", ["Tools", "Diagnostics"]], ["Application", ["Settings", "About"]],
   ] as const) {
     const buttons = within(screen.getByRole("group", { name: group })).getAllByRole("button");

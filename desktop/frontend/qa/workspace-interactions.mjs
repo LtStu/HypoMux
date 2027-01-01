@@ -12,7 +12,7 @@ export async function checkKeyboardNavigation(browser, preview) {
     await page.keyboard.press("Enter");
     await first("#page-content:focus").waitFor();
     const destinations = [
-      ["8", "gateway"], ["2", "connections"], ["7", "policy"], ["3", "routing"],
+      ["8", "gateway"], ["2", "connections"], ["7", "policy"], ["3", "routing"], ["9", "split"],
       ["4", "tools"], ["5", "health"], ["6", "about"], ["1", "home"], [",", "settings"],
     ];
     for (const [key, id] of destinations) {

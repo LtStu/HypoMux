@@ -56,6 +56,7 @@ func TestDesktopDependencyBoundaries(t *testing.T) {
 		"internal/storage":        {},
 		"internal/platform":       {},
 		"internal/releaseversion": {},
+		"internal/split":          {},
 	}
 	for name := range allowed {
 		forbidden[name] = []string{"internal/agent", "internal/engineclient", "internal/control", "internal/services", "internal/ui", "internal/tray"}

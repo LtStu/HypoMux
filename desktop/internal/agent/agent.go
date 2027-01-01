@@ -15,6 +15,7 @@ import (
 	"github.com/Hypostasis-Cat/HypoMux/desktop/internal/observe"
 	"github.com/Hypostasis-Cat/HypoMux/desktop/internal/services"
 	"github.com/Hypostasis-Cat/HypoMux/desktop/internal/session"
+	"github.com/Hypostasis-Cat/HypoMux/desktop/internal/split"
 	"github.com/Hypostasis-Cat/HypoMux/desktop/internal/update"
 	"github.com/Hypostasis-Cat/HypoMux/desktop/internal/usersecret"
 )
@@ -41,6 +42,8 @@ type Agent struct {
 	cancelProbe       context.CancelFunc
 	cancelNATProbe    context.CancelFunc
 	multipath         multipathTool
+	splitSvc          *split.Service
+	splitErr          error
 	mtu               *services.MTUService
 	state             *observe.Store
 	schedulingMu      sync.Mutex
@@ -487,6 +490,9 @@ func (a *Agent) shutdown(allowRetry bool, closeEngine func() error) error {
 		return closeErr
 	}
 	a.closing.Store(true)
+	if a.splitSvc != nil {
+		a.splitSvc.Stop()
+	}
 	a.updater.Close()
 	close(a.quitSignal)
 	a.cancel()

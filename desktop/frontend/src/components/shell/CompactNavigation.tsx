@@ -1,5 +1,5 @@
 import { Kbd, ToggleButton, ToggleButtonGroup, Tooltip } from "@heroui/react";
-import { Activity, Cloud, Gauge, Info, Layers, LayoutGrid, Monitor, Moon, Settings2, SlidersHorizontal, Sun, Waypoints, type LucideIcon } from "lucide-react";
+import { Activity, Cloud, Gauge, GitFork, Info, Layers, LayoutGrid, Monitor, Moon, Settings2, SlidersHorizontal, Sun, Waypoints, type LucideIcon } from "lucide-react";
 import { animate } from "motion/react";
 import { SelectionHighlight } from "../ui/SelectionHighlight";
 import { memo, useEffect, useId, useLayoutEffect, useRef, type Ref } from "react";
@@ -10,7 +10,7 @@ import { ChromeButton } from "./ChromeButton";
 import { overlayOwnsKeyboard } from "./useListShortcuts";
 import type { EnginePhase } from "../../state/useEngineState";
 
-export type AppPage = "home" | "gateway" | "connections" | "policy" | "routing" | "tools" | "health" | "settings" | "blocked-domains" | "about" | "appearance";
+export type AppPage = "home" | "gateway" | "connections" | "policy" | "routing" | "split" | "tools" | "health" | "settings" | "blocked-domains" | "about" | "appearance";
 
 type Destination = readonly [id: AppPage, zh: string, english: string, icon: LucideIcon, shortcut: string];
 const monitor: readonly Destination[] = [
@@ -21,6 +21,7 @@ const monitor: readonly Destination[] = [
 const traffic: readonly Destination[] = [
   ["policy", "聚合策略", "Policies", SlidersHorizontal, "7"],
   ["routing", "分流规则", "Routing", Waypoints, "3"],
+  ["split", "物理分流", "Physical Split", GitFork, "9"],
 ];
 const utilities: readonly Destination[] = [
   ["tools", "工具箱", "Tools", LayoutGrid, "4"],

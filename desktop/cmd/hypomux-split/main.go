@@ -6,8 +6,9 @@
 //  3. 按进程注入代理（Chromium 启动参数 / 环境变量），未列入名单的程序完全不受影响；
 //  4. 断网保护（热点断开时名单内应用直接断网）、暂停开关与按网卡流量核对。
 //
-// It reuses the socket pinning primitives of the HypoMux engine and never
-// creates a TUN device or changes the Windows system proxy.
+// It runs inside the HypoMux desktop Agent when used from the app, and can
+// also be built as this standalone command. It never creates a TUN device or
+// changes the Windows system proxy.
 package main
 
 import (
@@ -28,7 +29,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Hypostasis-Cat/HypoMux/engine/internal/split"
+	"github.com/Hypostasis-Cat/HypoMux/desktop/internal/split"
 )
 
 //go:embed web

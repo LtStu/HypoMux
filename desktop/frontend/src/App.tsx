@@ -35,6 +35,7 @@ const GatewayPage = lazy(() => import("./pages/GatewayPage").then(module => ({ d
 const HealthPage = lazy(() => import("./pages/HealthPage").then((module) => ({ default: module.HealthPage })));
 const ConnectionsPage = lazy(() => import("./pages/ConnectionsPage").then((module) => ({ default: module.ConnectionsPage })));
 const RoutingPage = lazy(() => import("./pages/RoutingPage").then((module) => ({ default: module.RoutingPage })));
+const SplitPage = lazy(() => import("./pages/SplitPage").then((module) => ({ default: module.SplitPage })));
 const ToolsPage = lazy(() => import("./pages/ToolsPage").then((module) => ({ default: module.ToolsPage })));
 const SettingsPage = lazy(() => import("./pages/SettingsPage").then((module) => ({ default: module.SettingsPage })));
 
@@ -140,6 +141,8 @@ function HypoMuxWindow() {
             adapterRuntime={runtime}
           />
         );
+      case "split":
+        return <SplitPage />;
       case "routing":
         return <RoutingPage gatewayExit={origin?.exit} onBack={origin?.page === "gateway" ? goBack : undefined}
           onOpenGateway={trigger => navigate("gateway", undefined, { page: "routing", trigger })} />;

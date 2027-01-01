@@ -160,6 +160,7 @@ func (a *Agent) registerDesktop(dependencies desktopServices) {
 	})
 	a.registerMultipath()
 	a.registerGateway()
+	a.registerSplit()
 	a.registerUpdates()
 }
 

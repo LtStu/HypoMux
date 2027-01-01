@@ -142,6 +142,12 @@ CLI 的 `status`、`status.wait` 和启停结果可附加 `system_proxy_takeover
 | `gateway.setup` | `[request]` | [管理云端网关](#云端网关配对)、验证线路或保存已授权的网卡和传输方式 |
 | `multipath.start` | `[request]` | 手动启动[多路径实验](#多路径实验)。返回启动状态，同一时刻只接受一个任务 |
 | `multipath.status`、`multipath.stop` | `[]` | 读取实验状态，或取消并等待子进程退出。停止后清除结果与临时口令 |
+| `split.state` | `[]` | 读取[物理分流](#物理分流)快照：网卡、角色、优先级计划、本地端口、连接日志与按网卡流量 |
+| `split.config.save` | `[config]` | 保存并应用物理分流配置。校验回环监听地址、端口与上游；返回最新快照和原样错误消息 |
+| `split.server.start`、`split.server.stop` | `[]` | 启动或停止回环 SOCKS5/HTTP 代理。停止后端口释放，配置保留 |
+| `split.pause` | `[paused]` | 暂停时名单内应用改走系统默认路由（有线直连），恢复后重新绑定热点网卡 |
+| `split.priority.apply`、`split.priority.restore` | `[]` | 写入或恢复网卡跃点数与“尽量减少同时连接的数目”策略。写入需要管理员权限，失败自动回滚 |
+| `split.launch` | `[app_id]` | 以注入代理参数的方式启动名单内应用。要求分流已开启 |
 | `update.check`、`update.progress` | `[]` | 查询当前渠道的发布信息和后台任务进度 |
 | `update.download`、`update.redownload` | `[release]` | 传回已核验的发布信息。返回本次安装凭据。普通下载允许复用，重新下载成功后替换凭据 |
 | `update.install` | `[id]` | 只接受当前安装凭据。界面进程号来自管道连接。安装交接见[更新流程](../../docs/architecture/installation-transactions.md) |
@@ -217,6 +223,16 @@ TUN 运行时，`state.get` 及 `state.view`、`state.wait` 的网络快照可�
 
 - `completed` 的 `result` 包含 `direction`、`mbps`、`bytes`、`max_gap_ms` 和按槽位排列的 `paths`。各路径包含 `bytes`、`rtt_ms`。逐路有效交付合计比应用载荷多 52 字节上传头或 112 字节下载回执。自适应结果可含 `adaptive`，记录 `state`、`strategy`、从 1 起的 `primary`（0 表示未选）、`single_mbps`、`joint_mbps` 和 `rounds`。
 - `listening` 只表示本机已监听。远端连通性在发起实际连接时核实。仅此状态返回 `proxy.address`、`proxy.user`、`proxy.password` 和 UTC 时间 `expires_at`。凭据不进入全局快照、操作记录或日志。离开页面后任务保留，重新打开可读取状态。停止、退出或安装交接会撤销任务并等待子进程退出。
+
+## 物理分流
+
+`split.*` 仅对桌面角色、经传输层核验的进程和本次握手的 `agent_id` 开放；修复模式、启动器、CLI 和 MCP 均无此能力。由 [Agent](../../desktop/internal/agent/split.go) 内的 [split 服务](../../desktop/internal/split/service.go) 持有配置、恢复记录与本地代理，配置保存在当前配置目录的 `split/config.json`，恢复记录在 `split/priority-backup.json`。
+
+- 除 `split.state`、`split.config.save` 和 `split.launch` 外的写操作没有参数，返回最新快照。所有方法返回 `{status, error, launch}`：`error` 为面向用户的中文消息（配置校验失败、网卡缺失、权限不足等），`status` 为操作后的状态，二者可同时存在，例如配置已保存但新端口启动失败。
+- 本地代理只监听回环地址，出站套接字通过 `IP_UNICAST_IF` 与源地址绑定到热点网卡。热点网卡不可用或未连接时拒绝出站，不回退系统默认路由（断网保护）。上游可为直连、SOCKS5 或 HTTP 代理；直连模式的域名解析同样绑定热点网卡。
+- `config` 字段：`hotspot_adapter`、`campus_adapter`、`listen_host`、`socks_port`、`http_port`、`upstream{mode,address,username,password}`、`dns{mode,servers}`、`priority{enabled,campus_metric,hotspot_metric,disable_minimize_connections}`、`apps[]` 与 `paused`。`apps[]` 每项含 `id`、`name`、`path`、`kind`（`chromium`、`electron`、`env`、`custom`）、可选 `args`、`env`、`isolate_profile`、`bypass`、`working_dir`。
+- `status` 包含 `running`、`endpoints`、`stats`、`adapters[]`、`hotspot`、`campus`、`hotspot_ready`、`paused`、`elevated`、`priority_plan`、`priority_plan_error`、`backup`、`nic_stats[]`、`logs[]` 与 `warnings[]`。`nic_stats` 的速率为相邻两次读取网卡计数器的差值。
+- Agent 关闭时停止本地代理并释放端口。
 
 ## 变更与重试
 

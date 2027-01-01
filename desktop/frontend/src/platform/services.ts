@@ -41,6 +41,16 @@ export const appServices = {
     start: (request: T.MultipathRequest) => invoke<T.MultipathStatus>("multipath.start", request),
     stop: () => invoke<T.MultipathStatus>("multipath.stop"),
   },
+  split: {
+    state: () => invoke<T.SplitReply>("split.state"),
+    saveConfig: (config: T.SplitConfig) => invoke<T.SplitReply>("split.config.save", config),
+    start: () => invoke<T.SplitReply>("split.server.start"),
+    stop: () => invoke<T.SplitReply>("split.server.stop"),
+    pause: (paused: boolean) => invoke<T.SplitReply>("split.pause", paused),
+    applyPriority: () => invoke<T.SplitReply>("split.priority.apply"),
+    restorePriority: () => invoke<T.SplitReply>("split.priority.restore"),
+    launch: (appID: string) => invoke<T.SplitReply>("split.launch", appID),
+  },
   transfers: {
     usage: () => invoke<Record<string, T.LinkUsage>>("local.usage"),
     start: (url: string, adapters: string[], compare: boolean, probeAlternate = false) =>
