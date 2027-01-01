@@ -1,5 +1,5 @@
 // Package split implements the dual-NIC physical split (双网卡物理分流) data
-// path used by hypomux-split: a loopback-only SOCKS5/HTTP proxy whose outbound
+// path used by the HypoMux physical split workspace: a loopback-only SOCKS5/HTTP proxy whose outbound
 // sockets are pinned to one egress adapter (usually the phone hotspot), while
 // unlisted applications keep using the default route (usually the campus
 // Ethernet). It deliberately does not create a TUN device or touch the system

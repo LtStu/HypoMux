@@ -49,7 +49,7 @@ func (p *Proxy) HandleHTTP(ctx context.Context, conn net.Conn) {
 				return dialErr
 			}
 			defer remote.Close()
-			if _, err := io.WriteString(conn, "HTTP/1.1 200 Connection Established\r\nProxy-Agent: hypomux-split\r\n\r\n"); err != nil {
+			if _, err := io.WriteString(conn, "HTTP/1.1 200 Connection Established\r\nProxy-Agent: hypomux\r\n\r\n"); err != nil {
 				return err
 			}
 			_ = conn.SetDeadline(time.Time{})

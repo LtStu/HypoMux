@@ -2,7 +2,7 @@
 
 物理分流用于「有线校园网 + 手机热点」这类双网卡场景下的**按进程分流**。它不创建虚拟网卡、不改系统代理、不接管默认路由，只在本机回环地址上监听 SOCKS5 / HTTP 代理端口，并把需要走热点的应用显式指向该端口。
 
-该功能已集成在 HypoMux 桌面端：侧边栏「流量管理 → 物理分流」（快捷键 `Ctrl+9`）打开独立页面，由后台 Agent 持有配置、恢复记录与本地代理。同一套代码也保留独立命令行 `hypomux-split`（`desktop/cmd/hypomux-split`），供不开桌面端时单独运行。
+该功能集成在 HypoMux 桌面端：侧边栏「流量管理 → 物理分流」（快捷键 `Ctrl+9`）打开独立页面，由后台 Agent 持有配置、恢复记录与本地代理。
 
 与 HypoMux 原版的 TUN 聚合模式互不替代：
 
@@ -36,23 +36,6 @@
 
 页面数据来自 Agent 的 `split.*` 控制方法（见 [后台控制协议](../../protocol/control/README.md#物理分流)），随页面激活每秒读取一次状态；离开页面后只保留后台代理，不再轮询。
 
-## 独立命令行
-
-```powershell
-# 自检：列出网卡、角色、优先级计划、本地代理与警告
-hypomux-split.exe --check
-
-# 启动：拉起本地代理与自带 Web 面板（默认 127.0.0.1:7788），并打开浏览器
-hypomux-split.exe --open
-
-# 只跑命令行代理，不开面板
-hypomux-split.exe --no-web --no-start
-```
-
-独立模式配置默认位于 `%AppData%\HypoMuxSplit\config.json`（可用 `--config` 指定），按 0600 原子写入；应用内模式位于 HypoMux 配置目录下的 `split/config.json`，恢复记录在同目录 `priority-backup.json`。两者配置结构相同、互不影响。
-
-独立模式自带的 Web 面板只接受来自回环地址的连接；写操作要求请求头 `X-Hypomux-Split: 1`，带 `..` 的路径直接拒绝，页面带 CSP 限制。应用内页面不经过该 HTTP 面板，而是走桌面角色与后台身份绑定的控制通道。
-
 ## 主要配置字段
 
 | 字段 | 说明 |
@@ -69,9 +52,9 @@ hypomux-split.exe --no-web --no-start
 
 已执行并通过：
 
-- `go test ./internal/split/ -count=1`（配置校验、启动参数注入、优先级计划与失败回滚、DNS UDP/TCP 回退、SOCKS5/HTTP 代理、上游认证与远程解析、断网保护、暂停模式、服务生命周期、独立面板接口与写操作校验）。
+- `go test ./internal/split/ -count=1`（配置校验、启动参数注入、优先级计划与失败回滚、DNS UDP/TCP 回退、SOCKS5/HTTP 代理、上游认证与远程解析、断网保护、暂停模式、服务生命周期）。
 - `go test ./internal/agent/ -run TestSplit`（Agent 内 `split.*` 仅桌面角色可用、缺进程身份与未绑定后台被拒、配置位置与校验、代理启停与暂停、未开启分流时拒绝启动应用）。
-- `go build ./internal/split/ ./internal/agent/ ./cmd/hypomux-split/` 与本机 `--check` 网卡枚举。
+- `go build ./internal/split/ ./internal/agent/` 与桌面主程序 `go build ./cmd/hypomux-ui`。
 - 前端 `SplitPage` 单元测试（渲染链路与流量、启停/暂停/优先级操作、网卡角色保存、添加应用后保存并启动、错误提示）。
 
 未在真实双网卡环境实机验证（需管理员权限与真实热点）：

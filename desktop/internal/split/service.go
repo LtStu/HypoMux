@@ -18,8 +18,8 @@ import (
 const Version = "1.0.0"
 
 // Service is the single owner of the split configuration, the priority
-// backup and the running local proxy. Both the web dashboard and the CLI
-// drive it.
+// backup and the running local proxy. The desktop workspace drives it through
+// the Agent control methods.
 type Service struct {
 	mu         sync.Mutex
 	configPath string
@@ -397,7 +397,7 @@ type NICStat struct {
 	Available bool    `json:"available"`
 }
 
-// Status is the aggregate snapshot served to the dashboard and the CLI.
+// Status is the aggregate snapshot served to the desktop workspace.
 type Status struct {
 	Version         string        `json:"version"`
 	GeneratedAt     time.Time     `json:"generated_at"`
