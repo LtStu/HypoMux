@@ -150,3 +150,31 @@ it("shows service errors without discarding the snapshot", async () => {
   expect(screen.getByText("Show original")).toBeTruthy();
   expect(screen.getAllByText("WLAN").length).toBeGreaterThan(0);
 });
+
+it("survives null slices from Go JSON (changes/apps/adapters) instead of white-screening", async () => {
+  const s = makeStatus();
+  const payload = {
+    ...s,
+    adapters: null,
+    nic_stats: null,
+    logs: null,
+    config: { ...s.config, apps: null },
+    priority_plan: { changes: null, disable_minimize_connections: true },
+  } as unknown as SplitStatus;
+  split.state.mockResolvedValue(reply(payload));
+  const { container } = render(<SplitPage />);
+  expect(await screen.findByText("Off")).toBeTruthy();
+  expect(screen.getByText("Physical Split")).toBeTruthy();
+  expect(container.querySelector(".split-page")).toBeTruthy();
+});
+
+it("keeps the rest of the app usable if a render error escapes", async () => {
+  // Force an unexpected shape past the optional chains to exercise the boundary.
+  const payload = { ...makeStatus(), stats: null } as unknown as SplitStatus;
+  split.state.mockResolvedValue(reply(payload));
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<SplitPage />);
+  expect(await screen.findByText(/The physical split page could not be displayed/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Reload page" })).toBeTruthy();
+  spy.mockRestore();
+});

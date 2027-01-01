@@ -1,6 +1,7 @@
 import { Button, Chip, Input, Label, TextField } from "@heroui/react";
 import { GitFork, Play, Plus, RefreshCw, Rocket, ShieldCheck, Square, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { usePageActive } from "../components/shell/PageActivity";
 import { PageHeader } from "../components/shell/PageHeader";
 import { Choice } from "../components/ui/Choice";
@@ -53,7 +54,7 @@ function appSlug(name: string, path: string, existing: SplitAppRule[]) {
 // The physical split page drives the Agent-hosted proxy: adapter roles,
 // priority apply/restore, proxy and DNS settings, per-process launch list and
 // the live NIC counters used to verify the hotspot egress.
-export function SplitPage() {
+function SplitPageContent() {
   const { locale } = useI18n();
   const t = (zh: string, en: string) => locale === "en" ? en : zh;
   const active = usePageActive();
@@ -162,7 +163,7 @@ export function SplitPage() {
     if (!path) return;
     const name = appName.trim() || path.split(/[\\/]/).filter(Boolean).pop() || path;
     edit(next => {
-      next.apps = [...next.apps, { id: appSlug(appName, path, next.apps), name, path, kind: appKind, isolate_profile: appIsolate || undefined }];
+      next.apps = [...(next.apps ?? []), { id: appSlug(appName, path, next.apps ?? []), name, path, kind: appKind, isolate_profile: appIsolate || undefined }];
     });
     setAppName("");
     setAppPath("");
@@ -171,7 +172,7 @@ export function SplitPage() {
   };
 
   const removeApp = (id: string) => {
-    edit(next => { next.apps = next.apps.filter(app => app.id !== id); });
+    edit(next => { next.apps = (next.apps ?? []).filter(app => app.id !== id); });
   };
 
   const kindLabel = (kind: SplitAppKind) => kind === "chromium" ? t("Chromium 浏览器", "Chromium browser")
@@ -192,16 +193,17 @@ export function SplitPage() {
   const running = !!status?.running;
   const paused = !!status?.paused;
   const apps = current?.apps ?? [];
+  const priorityChanges = status?.priority_plan?.changes ?? [];
   const chain = status ? [
     {
       id: "priority",
       label: t("网卡优先级", "Adapter priority"),
-      state: status.priority_plan_error ? "wait" : status.priority_plan.changes.length === 0 && !status.priority_plan.disable_minimize_connections ? "ok" : status.backup ? "ok" : "todo",
+      state: status.priority_plan_error ? "wait" : priorityChanges.length === 0 && !status.priority_plan?.disable_minimize_connections ? "ok" : status.backup ? "ok" : "todo",
       detail: status.priority_plan_error
         ? t("待选择网卡", "Waiting for adapters")
         : status.backup
           ? t("已写入并记录恢复点", "Applied with a restore point")
-          : status.priority_plan.changes.length === 0 && !status.priority_plan.disable_minimize_connections
+          : priorityChanges.length === 0 && !status.priority_plan?.disable_minimize_connections
             ? t("当前已是目标状态", "Already in the target state")
             : t("计划就绪，等待应用", "Plan ready to apply"),
     },
@@ -233,7 +235,7 @@ export function SplitPage() {
 
   const plan = status?.priority_plan;
   const planLines = plan ? [
-    ...plan.changes.map(change => t(
+    ...priorityChanges.map(change => t(
       `${change.adapter_name} 跃点数 ${change.from}${change.from_auto ? "（自动）" : ""} → ${change.to}`,
       `${change.adapter_name} metric ${change.from}${change.from_auto ? " (automatic)" : ""} → ${change.to}`,
     )),
@@ -555,4 +557,31 @@ export function SplitPage() {
       </div>
     </div>
   </main>;
+}
+
+class SplitErrorBoundary extends Component<{ children: ReactNode; title: string; retry: string }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (this.state.failed) {
+      return <main className="split-page" aria-label={this.props.title}>
+        <Panel className="split-section">
+          <div className="split-section-heading"><h2>{this.props.title}</h2></div>
+          <div className="split-actions"><Button size="sm" variant="secondary" onPress={() => this.setState({ failed: false })}>{this.props.retry}</Button></div>
+        </Panel>
+      </main>;
+    }
+    return this.props.children;
+  }
+}
+
+export function SplitPage() {
+  const { locale } = useI18n();
+  return <SplitErrorBoundary
+    title={locale === "en" ? "The physical split page could not be displayed. Network settings were not changed." : "物理分流页面显示异常，未修改你的网络设置。"}
+    retry={locale === "en" ? "Reload page" : "重新加载页面"}>
+    <SplitPageContent />
+  </SplitErrorBoundary>;
 }

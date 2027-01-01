@@ -399,26 +399,26 @@ type NICStat struct {
 
 // Status is the aggregate snapshot served to the desktop workspace.
 type Status struct {
-	Version         string        `json:"version"`
-	GeneratedAt     time.Time     `json:"generated_at"`
-	Config          Config        `json:"config"`
-	ConfigPath      string        `json:"config_path"`
-	Running         bool          `json:"running"`
-	Endpoints       Endpoints     `json:"endpoints"`
-	Stats           ProxyStats    `json:"stats"`
-	Adapters        []Adapter     `json:"adapters"`
-	Hotspot         RoleAdapter   `json:"hotspot"`
-	Campus          RoleAdapter   `json:"campus"`
-	HotspotReady    bool          `json:"hotspot_ready"`
-	Paused          bool          `json:"paused"`
-	UpstreamSummary string        `json:"upstream_summary"`
-	Elevated        bool          `json:"elevated"`
-	PriorityPlan    PriorityPlan  `json:"priority_plan"`
-	PriorityPlanErr string        `json:"priority_plan_error,omitempty"`
+	Version         string          `json:"version"`
+	GeneratedAt     time.Time       `json:"generated_at"`
+	Config          Config          `json:"config"`
+	ConfigPath      string          `json:"config_path"`
+	Running         bool            `json:"running"`
+	Endpoints       Endpoints       `json:"endpoints"`
+	Stats           ProxyStats      `json:"stats"`
+	Adapters        []Adapter       `json:"adapters"`
+	Hotspot         RoleAdapter     `json:"hotspot"`
+	Campus          RoleAdapter     `json:"campus"`
+	HotspotReady    bool            `json:"hotspot_ready"`
+	Paused          bool            `json:"paused"`
+	UpstreamSummary string          `json:"upstream_summary"`
+	Elevated        bool            `json:"elevated"`
+	PriorityPlan    PriorityPlan    `json:"priority_plan"`
+	PriorityPlanErr string          `json:"priority_plan_error,omitempty"`
 	Backup          *PriorityBackup `json:"backup,omitempty"`
-	NICStats        []NICStat     `json:"nic_stats"`
-	Logs            []LogEntry    `json:"logs"`
-	Warnings        []string      `json:"warnings,omitempty"`
+	NICStats        []NICStat       `json:"nic_stats"`
+	Logs            []LogEntry      `json:"logs"`
+	Warnings        []string        `json:"warnings,omitempty"`
 }
 
 func (s *Service) roleLocked(role, id string) RoleAdapter {
@@ -489,8 +489,22 @@ func (s *Service) Status() Status {
 	} else {
 		status.PriorityPlanErr = err.Error()
 	}
+	// Keep slice fields non-nil so the JSON contract never emits null arrays
+	// to the desktop UI.
+	if status.PriorityPlan.Changes == nil {
+		status.PriorityPlan.Changes = []MetricChange{}
+	}
+	if status.Adapters == nil {
+		status.Adapters = []Adapter{}
+	}
+	if status.Config.Apps == nil {
+		status.Config.Apps = []AppRule{}
+	}
 	status.Warnings = s.warningsLocked(&status)
 	status.NICStats = s.nicStatsLocked(&status, now)
+	if status.NICStats == nil {
+		status.NICStats = []NICStat{}
+	}
 	return status
 }
 

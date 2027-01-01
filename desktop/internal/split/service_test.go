@@ -1,7 +1,9 @@
 package split
 
 import (
+	"encoding/json"
 	"net"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -143,5 +145,34 @@ func TestMergeEnvOverridesCaseInsensitively(t *testing.T) {
 	}
 	if !strings.Contains(joined, "HTTPS_PROXY=http://new:2") || !strings.Contains(joined, "PATH=C:\\Windows") {
 		t.Fatalf("env overlay broken: %v", merged)
+	}
+}
+
+func TestStatusNeverEmitsNullSlices(t *testing.T) {
+	svc, err := NewService(filepath.Join(t.TempDir(), "config.json"))
+	if err != nil {
+		t.Fatalf("NewService: %v", err)
+	}
+	t.Cleanup(func() { svc.Stop() })
+	encoded, err := json.Marshal(svc.Status())
+	if err != nil {
+		t.Fatalf("marshal status: %v", err)
+	}
+	raw := string(encoded)
+	for _, nullField := range []string{`"changes":null`, `"adapters":null`, `"apps":null`, `"nic_stats":null`, `"logs":null`} {
+		if strings.Contains(raw, nullField) {
+			t.Fatalf("status contains %s: %s", nullField, raw)
+		}
+	}
+	plan, err := BuildPriorityPlan(PrioritySettings{Enabled: true, CampusMetric: 10, HotspotMetric: 60}, nil, "a", "b")
+	if err == nil {
+		t.Fatal("expected plan error when adapters are missing")
+	}
+	b, err := json.Marshal(plan)
+	if err != nil {
+		t.Fatalf("marshal plan: %v", err)
+	}
+	if strings.Contains(string(b), `"changes":null`) {
+		t.Fatalf("plan contains null changes: %s", b)
 	}
 }

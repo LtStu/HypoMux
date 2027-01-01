@@ -35,28 +35,30 @@ func (p PriorityPlan) Empty() bool {
 
 // BuildPriorityPlan compares the configured priorities with the live adapters
 // and returns the edits required. Nothing is written to the system here.
+func emptyPriorityPlan() PriorityPlan { return PriorityPlan{Changes: []MetricChange{}} }
+
 func BuildPriorityPlan(settings PrioritySettings, adapters []Adapter, wiredID, hotspotID string) (PriorityPlan, error) {
-	plan := PriorityPlan{DisableMinimizeConnections: settings.DisableMinimizeConnections}
+	plan := PriorityPlan{Changes: []MetricChange{}, DisableMinimizeConnections: settings.DisableMinimizeConnections}
 	if !settings.Enabled {
 		plan.DisableMinimizeConnections = false
 		return plan, nil
 	}
 	if settings.HotspotMetric <= settings.CampusMetric {
-		return PriorityPlan{}, errors.New("热点网卡的跃点数必须大于有线网卡")
+		return emptyPriorityPlan(), errors.New("热点网卡的跃点数必须大于有线网卡")
 	}
 	if settings.CampusMetric < 1 || settings.HotspotMetric > 9999 {
-		return PriorityPlan{}, errors.New("跃点数必须在 1-9999 之间")
+		return emptyPriorityPlan(), errors.New("跃点数必须在 1-9999 之间")
 	}
 	wired, ok := FindAdapter(adapters, wiredID)
 	if !ok {
-		return PriorityPlan{}, errors.New("未找到有线网卡，请先在页面上选择")
+		return emptyPriorityPlan(), errors.New("未找到有线网卡，请先在页面上选择")
 	}
 	hotspot, ok := FindAdapter(adapters, hotspotID)
 	if !ok {
-		return PriorityPlan{}, errors.New("未找到热点网卡，请先在页面上选择")
+		return emptyPriorityPlan(), errors.New("未找到热点网卡，请先在页面上选择")
 	}
 	if wired.ID == hotspot.ID {
-		return PriorityPlan{}, errors.New("有线网卡与热点网卡不能是同一张网卡")
+		return emptyPriorityPlan(), errors.New("有线网卡与热点网卡不能是同一张网卡")
 	}
 	if wired.Virtual {
 		plan.Warnings = append(plan.Warnings, fmt.Sprintf("所选有线网卡 %s 看起来是虚拟网卡，请确认它确实是校园网出口", wired.Name))
